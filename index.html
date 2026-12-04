@@ -28,7 +28,7 @@
     .hero>*:not(.hero-transmission){position:relative;z-index:2}
     .hero-transmission{position:absolute;z-index:1;top:50%;right:clamp(22px,5vw,72px);width:min(46vw,700px);aspect-ratio:16/9;transform:translateY(-44%);overflow:hidden;background:#000;box-shadow:0 0 80px rgba(0,0,0,.35);opacity:.62;transition:opacity .35s ease,filter .35s ease;filter:saturate(.72) contrast(1.12);-webkit-mask-image:radial-gradient(ellipse at center,#000 42%,rgba(0,0,0,.96) 58%,rgba(0,0,0,.55) 72%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 42%,rgba(0,0,0,.96) 58%,rgba(0,0,0,.55) 72%,transparent 100%)}
     .hero-transmission:hover{opacity:.92;filter:saturate(1) contrast(1.05)}
-    .hero-transmission::after{content:"DISCLOSURE FEED // LIVE-ISH";position:absolute;left:12px;bottom:9px;z-index:2;color:var(--acid);font-size:.55rem;letter-spacing:.15em;text-shadow:0 2px 8px #000;pointer-events:none}
+    .hero-transmission::after{content:"VISUALIZER FEED // LIVE-ISH";position:absolute;left:12px;bottom:9px;z-index:2;color:var(--acid);font-size:.55rem;letter-spacing:.15em;text-shadow:0 2px 8px #000;pointer-events:none}
     .hero-transmission iframe{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);border:0;pointer-events:none}
     .hero-transmission-link{position:absolute;inset:0;z-index:3}
     .eyebrow{display:flex;align-items:center;gap:12px;color:var(--acid);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
@@ -101,9 +101,9 @@
           <a class="button" href="#transmissions">Enter the Archive ↓</a>
           <a class="button ghost" href="repertoire-app/">Enter the Repertoire App ↗</a>
         </div>
-        <div class="hero-transmission" aria-label="Disclosure Dance video transmission">
-          <iframe src="https://www.youtube-nocookie.com/embed/rMbCWwGqgX4?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=rMbCWwGqgX4&amp;start=15&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Citywits — Disclosure Dance official video" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <a class="hero-transmission-link" href="https://www.youtube.com/watch?v=rMbCWwGqgX4" target="_blank" rel="noopener" aria-label="Watch Disclosure Dance with sound on YouTube"></a>
+        <div class="hero-transmission" aria-label="Citywits visualizer video transmission">
+          <iframe src="https://www.youtube-nocookie.com/embed/zj82fDwNkFk?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=zj82fDwNkFk&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Citywits — Truly Experimental (working title) Jam &amp; Visualizer" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <a class="hero-transmission-link" href="https://www.youtube.com/watch?v=zj82fDwNkFk" target="_blank" rel="noopener" aria-label="Watch the Citywits visualizer with sound on YouTube"></a>
         </div>
         <span class="scroll">Scroll to descend</span>
       </section>
@@ -163,21 +163,6 @@
       </section>
     </main>
   </div>
-  <audio id="city-soundtrack" preload="metadata" loop>
-    <source src="Emerald-city/assets/audio/Disclosure%20Dance.m4a" type="audio/mp4">
-  </audio>
-  <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">Sound: off</button>
-  <script>
-    const soundtrack = document.getElementById('city-soundtrack');
-    const soundToggle = document.getElementById('sound-toggle');
-    soundToggle.addEventListener('click', async () => {
-      if (soundtrack.paused) {
-        try { await soundtrack.play(); soundToggle.textContent = 'Sound: on'; soundToggle.setAttribute('aria-pressed', 'true'); }
-        catch (_) { soundToggle.textContent = 'Tap to play'; }
-      } else {
-        soundtrack.pause(); soundToggle.textContent = 'Sound: off'; soundToggle.setAttribute('aria-pressed', 'false');
-      }
-    });
-  </script>
+  <a class="sound-toggle" href="https://www.youtube.com/watch?v=zj82fDwNkFk" target="_blank" rel="noopener" style="text-decoration:none">Watch with sound ↗</a>
 </body>
 </html>
