@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Citywits</title>
+  <rect width="64" height="64" rx="12" fill="#101714"/>
+  <path fill="#f5f1e9" transform="translate(8 51) scale(.058 -.058)" d="M412 642 C487 642 553 629 603 602 L619 527 L608 522 C574 586 507 624 416 624 C254 624 146 509 146 322 C146 137 268 9 424 9 C507 9 568 44 611 112 L622 106 L602 42 C551 10 490 -12 407 -12 C198 -12 42 121 42 320 C42 506 192 642 412 642 Z"/>
+  <path fill="#b9ff4a" d="m49 30 3 3-3 3-3-3z"/>
+</svg>

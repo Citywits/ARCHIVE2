@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+:root {
+  --archive-display: "Cormorant Garamond", Georgia, serif;
+  --archive-reading: system-ui, sans-serif;
+  --archive-label: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+body {
+  font-family: var(--archive-reading);
+}
+
+.mark, nav, .head, .eyebrow, .meta, .section-label, .button,
+.portal, .cover span, .corridor-link, .contact-card h3, .visualizer-link, footer {
+  font-family: var(--archive-label);
+}

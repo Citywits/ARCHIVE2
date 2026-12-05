@@ -6,14 +6,13 @@
   <meta name="theme-color" content="#050607">
   <meta name="description" content="Citywits — weirdo music, technodystopian heartbreak, and transmissions from the archive.">
   <title>Citywits — Welcome to the City</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Metal+Mania&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/citywits-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/archive-type.css">
   <style>
     :root{--acid:#b9ff4a;--ice:#e9f5ef;--dim:#98a49f;--black:#050607;--line:rgba(185,255,74,.28)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth;background:var(--black)}
-    body{margin:0;color:var(--ice);background:var(--black);font-family:"DM Mono",monospace;line-height:1.5;overflow-x:hidden}
+    body{margin:0;color:var(--ice);background:var(--black);line-height:1.5;overflow-x:hidden}
     a{color:inherit}
     .background{position:fixed;inset:0;z-index:0;overflow:hidden;background:#050607 url("assets/citywits-rainforest-still.png") center/cover no-repeat}
     .background::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(1,5,4,.88) 0%,rgba(2,7,5,.52) 48%,rgba(0,0,0,.78) 100%),linear-gradient(0deg,#050607 0%,transparent 48%,rgba(0,0,0,.35) 100%)}
@@ -24,28 +23,62 @@
     nav{display:flex;gap:clamp(14px,2.5vw,36px)}
     nav a{font-size:.68rem;letter-spacing:.12em;text-decoration:none;text-transform:uppercase;color:var(--dim)}
     nav a:hover,nav a:focus-visible{color:var(--acid)}
-    .hero{position:relative;isolation:isolate;min-height:100svh;display:grid;align-content:center;padding:120px clamp(22px,7vw,110px) 80px;max-width:1450px;margin:auto}
-    .hero>*:not(.hero-transmission){position:relative;z-index:2}
-    .hero-transmission{position:absolute;z-index:1;top:50%;right:clamp(22px,5vw,72px);width:min(46vw,700px);aspect-ratio:16/9;transform:translateY(-44%);overflow:hidden;background:#000;box-shadow:0 0 80px rgba(0,0,0,.35);opacity:.62;transition:opacity .35s ease,filter .35s ease;filter:saturate(.72) contrast(1.12);-webkit-mask-image:radial-gradient(ellipse at center,#000 42%,rgba(0,0,0,.96) 58%,rgba(0,0,0,.55) 72%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 42%,rgba(0,0,0,.96) 58%,rgba(0,0,0,.55) 72%,transparent 100%)}
-    .hero-transmission:hover{opacity:.92;filter:saturate(1) contrast(1.05)}
-    .hero-transmission::after{content:"VISUALIZER FEED // LIVE-ISH";position:absolute;left:12px;bottom:9px;z-index:2;color:var(--acid);font-size:.55rem;letter-spacing:.15em;text-shadow:0 2px 8px #000;pointer-events:none}
-    .hero-transmission iframe{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);border:0;pointer-events:none}
-    .hero-transmission-link{position:absolute;inset:0;z-index:3}
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+      align-content: center;
+      align-items: center;
+      gap: clamp(34px, 5vw, 84px);
+      padding: 120px clamp(22px, 7vw, 110px) 80px;
+      max-width: 1450px;
+      margin: auto;
+    }
+    .hero-transmission { margin: 0; }
+    .hero-film {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #050607;
+      opacity: .82;
+      mask-image: radial-gradient(ellipse, #000 42%, rgba(0, 0, 0, .97) 62%, transparent 100%);
+    }
+    .hero-film iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
+    .visualizer-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 0;
+      color: var(--ice);
+      font-size: .75rem;
+      text-decoration-color: var(--line);
+      text-underline-offset: .25em;
+    }
+    .visualizer-link:hover, .visualizer-link:focus-visible { color: var(--acid); }
     .eyebrow{display:flex;align-items:center;gap:12px;color:var(--acid);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
     .pulse{width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 0 0 rgba(185,255,74,.7);animation:pulse 2s infinite}
     @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(185,255,74,0)}100%{box-shadow:0 0 0 0 rgba(185,255,74,0)}}
-    /* Title-case blackletter keeps the wordmark close to the supplied reference. */
-    .logo{display:block;margin:12px 0 18px;font-family:"UnifrakturCook",serif;font-weight:700;font-size:clamp(4.6rem,14vw,11.5rem);line-height:1;letter-spacing:-.025em;color:#f5f3ed;text-shadow:0 3px 2px rgba(0,0,0,.7),0 10px 28px rgba(0,0,0,.55)}
-    h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-    .lede{max-width:650px;margin:4px 0 30px;color:#edf5f1;font-size:clamp(.95rem,1.5vw,1.15rem);text-shadow:-1px -1px 0 #050607,1px -1px 0 #050607,-1px 1px 0 #050607,1px 1px 0 #050607,0 4px 14px #000}
+    .logo { margin: 22px 0 12px; }
+    .logo img {
+      display: block;
+      width: min(100%, 560px);
+      height: auto;
+      filter: drop-shadow(0 3px 10px rgb(0 0 0 / 65%));
+    }
+    .lede {
+      max-width: 28ch;
+      margin: 0 0 26px;
+      color: #f5f1e9;
+      font: 600 clamp(1.35rem, 2.35vw, 2rem)/1.1 var(--archive-display);
+      text-shadow: 0 2px 10px #050607;
+    }
     .actions{display:flex;flex-wrap:wrap;gap:12px}
     .button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border:1px solid var(--acid);background:var(--acid);color:#091005;text-decoration:none;text-transform:uppercase;letter-spacing:.1em;font-size:.76rem;font-weight:500;transition:.2s ease}
     .button:hover,.button:focus-visible{transform:translateY(-2px);box-shadow:0 8px 30px rgba(185,255,74,.22)}
     .button.ghost{background:rgba(5,6,7,.4);color:var(--ice);border-color:rgba(233,245,239,.42);backdrop-filter:blur(8px)}
-    .scroll{position:absolute;bottom:25px;right:clamp(22px,5vw,72px);writing-mode:vertical-rl;color:var(--dim);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase}
     .content{background:linear-gradient(180deg,rgba(5,6,7,.94),#050607 180px);padding:90px clamp(22px,7vw,110px) 50px}
     .grid{max-width:1250px;margin:auto;display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(40px,8vw,120px)}
-    h2{font-family:"Metal Mania",serif;font-size:clamp(2.5rem,6vw,5.5rem);font-weight:400;line-height:.9;margin:0 0 20px;color:var(--ice);-webkit-text-stroke:1px #050607;paint-order:stroke fill;text-shadow:0 4px 0 #050607}
+    h2 { margin: 0 0 20px; color: var(--ice); font: 600 clamp(2.5rem, 5.5vw, 5rem)/.96 var(--archive-display); }
     .intro p{max-width:440px;color:var(--dim)}
     .portal-list{border-top:1px solid var(--line)}
     .portal{display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:14px;padding:24px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:.2s ease}
@@ -53,8 +86,6 @@
     .number{font-size:.65rem;color:var(--acid)}
     .portal strong{font-size:clamp(1rem,2vw,1.35rem);font-weight:400;text-transform:uppercase;letter-spacing:.06em}
     .arrow{font-size:1.4rem}
-    .sound-toggle{position:fixed;z-index:12;right:clamp(18px,3vw,42px);bottom:24px;border:1px solid var(--acid);background:rgba(5,6,7,.82);color:var(--acid);padding:12px 15px;font:500 .65rem/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(10px)}
-    .sound-toggle:hover,.sound-toggle:focus-visible{background:var(--acid);color:#081005}
     .covers{max-width:1250px;margin:100px auto 0}
     .section-label{color:var(--acid);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}
     .cover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,28px)}
@@ -75,8 +106,19 @@
     .email-link{display:inline-block;margin:6px 0 4px;color:var(--ice);overflow-wrap:anywhere}
     .contact-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
     footer{max-width:1250px;margin:90px auto 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#69736f;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em}
-    @media(max-width:900px){.hero-transmission{position:relative;top:auto;right:auto;width:min(100%,650px);margin-top:30px;transform:none;opacity:.72}}
-    @media(max-width:720px){header{position:absolute}nav a:not(:last-child){display:none}.hero{padding-top:105px}.logo{font-size:clamp(4.4rem,23vw,7rem);-webkit-text-stroke:1px #050607}.scroll{display:none}.grid,.bio-contact{grid-template-columns:1fr}.content{padding-top:70px}.portal{grid-template-columns:36px 1fr auto}.cover-grid{grid-template-columns:1fr}.sound-toggle{bottom:14px;right:14px}.background::after{background:linear-gradient(0deg,#050607 0%,rgba(2,5,4,.3) 70%,rgba(0,0,0,.55) 100%)}}
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero-transmission { width: min(100%, 590px); }
+    }
+    @media (max-width: 720px) {
+      header { position: absolute; }
+      nav a:not(:last-child) { display: none; }
+      .hero { padding-top: 105px; padding-bottom: 44px; }
+      .grid, .bio-contact, .cover-grid { grid-template-columns: minmax(0, 1fr); }
+      .content { padding-top: 70px; }
+      .portal { grid-template-columns: 36px 1fr auto; }
+      .background::after { background: linear-gradient(0deg, #050607 0%, rgba(2, 5, 4, .44) 70%, rgba(0, 0, 0, .61) 100%); }
+    }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pulse{animation:none}.button,.portal{transition:none}}
   </style>
 </head>
@@ -94,19 +136,21 @@
     </header>
     <main>
       <section class="hero" id="top">
-        <div class="eyebrow"><span class="pulse"></span>Connection Established: Reading Brain</div>
-        <h1>Citywits</h1>
-        <div class="logo" aria-hidden="true">Citywits</div>
-        <p class="lede">Cult music without the cult following,<br>weirdo music for normal people / normal music for weirdo people.</p>
-        <div class="actions">
-          <a class="button" href="#transmissions">Enter the Archive ↓</a>
-          <a class="button ghost" href="repertoire-app/">Enter the Repertoire App ↗</a>
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span>Connection Established: Reading Brain</div>
+          <h1 class="logo"><img src="assets/citywits-wordmark.svg" alt="Citywits" width="3266" height="932" fetchpriority="high"></h1>
+          <p class="lede">Cult music without the cult following,<br>weirdo music for normal people / normal music for weirdo people.</p>
+          <div class="actions">
+            <a class="button" href="#transmissions">Explore the Archive ↓</a>
+            <a class="button ghost" href="repertoire-app/">Repertoire App ↗</a>
+          </div>
         </div>
-        <div class="hero-transmission" aria-label="Citywits visualizer video transmission">
-          <iframe src="https://www.youtube-nocookie.com/embed/zj82fDwNkFk?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=zj82fDwNkFk&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Citywits — Truly Experimental (working title) Jam &amp; Visualizer" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <a class="hero-transmission-link" href="https://www.youtube.com/watch?v=zj82fDwNkFk" target="_blank" rel="noopener" aria-label="Watch the Citywits visualizer with sound on YouTube"></a>
-        </div>
-        <span class="scroll">Scroll to descend</span>
+        <figure class="hero-transmission">
+          <div class="hero-film" aria-hidden="true">
+            <iframe src="https://www.youtube-nocookie.com/embed/zj82fDwNkFk?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=zj82fDwNkFk&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Citywits — Truly Experimental (working title) Jam &amp; Visualizer" tabindex="-1" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <figcaption><a class="visualizer-link" href="https://www.youtube.com/watch?v=zj82fDwNkFk" target="_blank" rel="noopener">Watch the visualizer with sound ↗</a></figcaption>
+        </figure>
       </section>
       <section class="content" id="transmissions">
         <div class="grid">
@@ -164,6 +208,5 @@
       </section>
     </main>
   </div>
-  <a class="sound-toggle" href="https://www.youtube.com/watch?v=zj82fDwNkFk" target="_blank" rel="noopener" style="text-decoration:none">Watch with sound ↗</a>
 </body>
 </html>
