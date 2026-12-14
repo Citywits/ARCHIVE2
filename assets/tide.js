@@ -1,5 +1,80 @@
 // A small GPU seascape. The horizon, light source and reflections move with the instrument.
-function makeTide(canvas) {
+function makeTide(canvas, refresh) {
+  const pixels = new Uint8Array(256 * 256 * 4);
+  for (let i = 0; i < pixels.length; i++) pixels[i] = Math.random() * 256;
+
+  let gpu = null;
+  let webgl = null;
+  let usingFallback = false;
+  let timeout;
+  const original = canvas;
+  function startWebGL() {
+    try {
+      webgl = makeWebGLTide(original, pixels);
+    } catch (error) {
+      console.warn('Static sky', error);
+    }
+    refresh();
+  }
+
+  function fallback() {
+    if (usingFallback) return;
+    usingFallback = true;
+    clearTimeout(timeout);
+    if (gpu) {
+      canvas.replaceWith(original);
+      canvas = original;
+      gpu.dispose();
+      gpu = null;
+    }
+    original.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      webgl = null;
+    });
+    original.addEventListener('webglcontextrestored', startWebGL);
+    startWebGL();
+  }
+
+  // Each canvas can have only one context type. Keep the original available
+  // for WebGL even if the device fails after the first successful frame.
+  if (navigator.gpu && typeof makeGpuTide === 'function') {
+    const candidate = original.cloneNode(false);
+    timeout = setTimeout(fallback, 1500);
+    makeGpuTide(candidate, pixels, fallback).then((renderer) => {
+      clearTimeout(timeout);
+      if (!renderer) return fallback();
+      if (usingFallback) return renderer.dispose();
+      gpu = renderer;
+      canvas = candidate;
+      original.replaceWith(canvas);
+      refresh();
+    }).catch(fallback);
+  } else {
+    fallback();
+  }
+
+  return (state) => {
+    if (!gpu && !webgl) return;
+    const { width, height } = state;
+    if (!width || !height) return;
+    const ratio = Math.min(1.25, Math.sqrt(1800000 / (width * height)));
+    const w = Math.max(1, Math.round(width * ratio));
+    const h = Math.max(1, Math.round(height * ratio));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    if (gpu) {
+      try {
+        gpu.draw(state);
+      } catch {
+        fallback();
+      }
+    } else {
+      webgl(state);
+    }
+  };
+}
+
+function makeWebGLTide(canvas, pixels) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
   if (!gl) return null;
 
@@ -91,14 +166,17 @@ function makeTide(canvas) {
         float space=smoothstep(.06,.35,abs(uv.y-.43)+.9*abs(uv.x-.24));
         c+=space*lane*(nebula*haze*gas+vec3(1.,.74,.51)*core*gas*1.75);
         c+=vec3(1.,.88,.8)*space*(core+.3*haze)*pow(grain,28.)*(.14+gas);
-        // Distant layers of broken coast, each with its own speed.
-        for(int i=0;i<3;i++){
-          float k=float(i);
-          float h=(.075-.021*k)*(.66+ridge(x*6.+drift.x*.019*k,23.4+k*3.71)*1.61);
-          h*=1.-.84*sun;
-          vec3 rock=mix(dark,sky,.18-.081*k)+fire*(.18-.08*k)*sun;
-          rock+=sky*.052*exp(-y*53.);
-          c=mix(c,rock,1.-smoothstep(h-.001,h+.001,y));
+        // The highest possible ridge, including the soft edge, is below .13.
+        if (y < .13) {
+          // Distant layers of broken coast, each with its own speed.
+          for(int i=0;i<3;i++){
+            float k=float(i);
+            float h=(.075-.021*k)*(.66+ridge(x*6.+drift.x*.019*k,23.4+k*3.71)*1.61);
+            h*=1.-.84*sun;
+            vec3 rock=mix(dark,sky,.18-.081*k)+fire*(.18-.08*k)*sun;
+            rock+=sky*.052*exp(-y*53.);
+            c=mix(c,rock,1.-smoothstep(h-.001,h+.001,y));
+          }
         }
       } else {
         float d=-y/(1.-horizon);
@@ -162,8 +240,6 @@ function makeTide(canvas) {
   gl.enableVertexAttribArray(vertexIndex);
   gl.vertexAttribPointer(vertexIndex, 2, gl.FLOAT, false, 0, 0);
 
-  const pixels = new Uint8Array(256 * 256 * 4);
-  for (let i = 0; i < pixels.length; i++) pixels[i] = Math.random() * 256;
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -173,14 +249,7 @@ function makeTide(canvas) {
   }
 
   return ({ width, height, x, y, radius, horizon, dx, dy, time, sky, fire, bass }) => {
-    const ratio = Math.min(1.25, Math.sqrt(1800000 / (width * height)));
-    const w = Math.round(width * ratio),
-      h = Math.round(height * ratio);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.resolution, width, height);
     gl.uniform2f(u.center, x / width, y / height);
     gl.uniform2f(u.drift, dx, dy);

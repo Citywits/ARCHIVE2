@@ -2,6 +2,7 @@
 // Cache the engraving on transparent plates so only the moving parts cost a frame.
 function makeOrrery(canvas, sea) {
   const c = canvas.getContext('2d');
+  const tide = makeTide(sea, () => canvas.dispatchEvent(new Event('tuned')));
   const tau = Math.PI * 2,
     { sin, cos, abs, pow, sqrt, exp } = Math;
   const clamp = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
@@ -378,6 +379,21 @@ function makeOrrery(canvas, sea) {
     }
   }
 
+  // The lens changes size and brightness, but the curves are fixed in units
+  // of the event horizon radius. Reuse them when zooming or reacting to bass.
+  const lensRings = Array.from({ length: 40 }, (_, i) => {
+    const path = new Path2D();
+    const k = i / 40;
+    const radius = 1.03 + k * 2.8;
+    for (let j = 0; j <= 88; j++) {
+      const angle = j * tau / 88;
+      const x = radius * cos(angle);
+      const bend = exp(-1.55 * x * x) * Math.max(0, -sin(angle)) * (0.95 + k * 0.55);
+      path.lineTo(x, radius * 0.139 * sin(angle) - bend);
+    }
+    return { path, width: 0.036 + 0.07 * k, opacity: exp(-k * 4) * 0.35 };
+  });
+
   // Lens centre measured on IMG_2176 in a 630 x 840 reference frame.
   // Lens the reflection already in the photograph. Keep the outer
   // edge untouched and let the event horizon grow as the camera enters.
@@ -391,23 +407,14 @@ function makeOrrery(canvas, sea) {
     const brightness = .37 + .63 * clamp(dive * 2.4);
     c.globalAlpha *= brightness;
     c.globalCompositeOperation = 'lighter';
-    for (let i=0; i<40; i++) {
-      const k = i / 40;
-      const radius = r*(1.03+k*2.8);
-      const power = (.62+.38*sin(i*9+t*1.6))*exp(-k*4);
-      c.beginPath();
-      for (let j=0;j<=88;j++) {
-        const angle = j*tau/88;
-        const x = radius*cos(angle);
-        const lensing = exp(-1.55*x*x/(r*r));
-        const y = radius*.139*sin(angle) - r*lensing*Math.max(0,-sin(angle))*(.95+k*.55);
-        c.lineTo(x,y);
-      }
-      c.lineWidth = r*(.036+.07*k);
-      c.strokeStyle = 'rgba(255,165,84,' + power*.35 + ')';
-      c.stroke();
+    c.scale(r, r);
+    for (let i = 0; i < lensRings.length; i++) {
+      const ring = lensRings[i];
+      const power = (0.62 + 0.38 * sin(i * 9 + t * 1.6)) * ring.opacity;
+      c.lineWidth = ring.width;
+      c.strokeStyle = 'rgba(255,165,84,' + power + ')';
+      c.stroke(ring.path);
     }
-    c.globalCompositeOperation = 'source-over';
     c.restore();
     circle(c,0,0,r,'#01020a');
     c.save();
@@ -803,24 +810,13 @@ function makeOrrery(canvas, sea) {
     { sky: [0.028, 0.43, 0.47], fire: [0.47, 0.93, 1], draw: eclipse },
     { sky: [0.35, 0.145, 0.53], fire: [1, 0.49, 0.28], draw: broadcast },
   ];
-  let ratio = 1,
-    tide;
-  try {
-    tide = makeTide(sea);
-  } catch (err) {
-    console.warn('Static sky', err);
-  }
-  sea.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    tide = null;
-  });
-  sea.addEventListener('webglcontextrestored', () => {
-    tide = makeTide(sea);
-  });
+  let ratio = 1;
   function resize(width, height) {
     ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3900000 / (width * height)));
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    const w = Math.round(width * ratio);
+    const h = Math.round(height * ratio);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
   }
 
   function paint(state) {
@@ -847,7 +843,7 @@ function makeOrrery(canvas, sea) {
     let radius = mobile ? Math.min(0.315 * w, 0.174 * h) : Math.min(0.184 * w, 0.298 * h);
     radius += (Math.min(0.324 * w, 0.34 * h) - radius) * focus;
     const horizon = mobile ? 0.523 + 0.26 * focus : 0.793;
-    if (tide) tide({ width: w, height: h, x, y, radius, horizon, dx, dy, time: t, bass, ...world });
+    tide({ width: w, height: h, x, y, radius, horizon, dx, dy, time: t, bass, sky: world.sky, fire: world.fire });
 
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.clearRect(0, 0, w, h);
