@@ -1169,41 +1169,32 @@ footer a:hover {
   align-items: end;
   filter: drop-shadow(0 4px 6px #05081770);
 }
-#hero svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
+#hero .hero-pet {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  height: 140%;
+  aspect-ratio: 192 / 208;
+  background: url("hero-idle.webp") left center / 600% 100% no-repeat;
+  transition: transform 0.3s;
 }
-#hero .tail {
-  transform-origin: 32px 51px;
-  animation: swish 4s ease-in-out infinite;
+#hero:is(:hover, :focus-visible) .hero-pet {
+  transform: translateY(-5%) rotate(-5deg);
 }
-#hero .kitten {
-  transform-origin: 60px 48px;
-  transition: transform 0.32s;
-}
-#hero:is(:hover, :focus-visible) .kitten {
-  transform: translateY(-5px) rotate(-9deg);
-}
-#hero .blink {
-  transform-origin: 62px 32px;
-  animation: blink 6s ease-in-out infinite;
-}
-@keyframes swish {
-  50% {
-    transform: rotate(-26deg);
+@media (prefers-reduced-motion: no-preference) {
+  #hero .hero-pet {
+    animation: hero-blink 5s step-end infinite;
   }
 }
-@keyframes blink {
-  0%,
-  40%,
-  46%,
-  100% {
-    transform: scaleY(1);
-  }
-  43% {
-    transform: scaleY(0.05);
-  }
+/* Hold the first frame between blinks. */
+@keyframes hero-blink {
+  0%, 100% { background-position-x: 0%; }
+  84% { background-position-x: 20%; }
+  87% { background-position-x: 40%; }
+  90% { background-position-x: 60%; }
+  93% { background-position-x: 80%; }
+  96% { background-position-x: 100%; }
 }
 #guide {
   background: linear-gradient(145deg, #142342, #050814 76%);
