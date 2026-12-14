@@ -424,11 +424,26 @@ function makeOrrery(canvas, sea) {
     c.restore();
   }
   const portrait = new Image();
-  portrait.onload = () => canvas.dispatchEvent(new Event('tuned'));
+  // Rasterize once so zooming never asks the browser to rescale the
+  // 24 MP source. Keep the reflection at its original detail for close-ups.
+  const portraitSource = document.createElement('canvas');
+  const reflection = document.createElement('canvas');
+  const lensX = 373, lensY = 164, sourceScale = 6.8;
+  portrait.onload = () => {
+    portraitSource.width = 1890;
+    portraitSource.height = 2520;
+    const ctx = portraitSource.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(portrait, 0, 0, portraitSource.width, portraitSource.height);
+    reflection.width = reflection.height = 280;
+    reflection.getContext('2d').drawImage(portrait,
+      140 - lensX * sourceScale, 140 - lensY * sourceScale);
+    canvas.dispatchEvent(new Event('tuned'));
+  };
   portrait.src = 'assets/portrait.webp';
   const glass = new Path2D('M342 151 Q345 131 386 136 Q409 136 399 176 Q396 196 366 191 Q341 189 342 151Z');
   function witness(t, dx, dy, bass, opening, dive) {
-    if (!portrait.naturalWidth) {
+    if (portraitSource.width !== 1890) {
       watch(t, dx, dy, bass, opening, dive);
       return;
     }
@@ -436,8 +451,8 @@ function makeOrrery(canvas, sea) {
     const lock = a * a * (3 - 2 * a);
     const frame = 225;
     const magnify = 1.18;
-    const px = 373,
-      py = 164;
+    const px = lensX,
+      py = lensY;
     const tx = (px - 321) * magnify;
     const ty = (py - 202) * magnify;
     const vx = (1 - lock) * (dx * 7 + 3 * sin(t * 0.61)),
@@ -453,7 +468,7 @@ function makeOrrery(canvas, sea) {
     c.translate(vx, vy);
     c.scale(magnify, magnify);
     c.translate(-321, -202);
-    c.drawImage(portrait, 0, 0, 630, 840);
+    c.drawImage(portraitSource, 0, 0, 630, 840);
     c.restore();
     c.fillStyle = gradient(
       c.createRadialGradient(38, -46, 46, 0, 0, frame),
@@ -475,7 +490,8 @@ function makeOrrery(canvas, sea) {
       c.save();
       circle(c,0,0,i);
       c.clip();
-      c.drawImage(portrait,(px-w)*6.8,(py-w)*6.8,w*13.6,w*13.6,-i,-i,i*2,i*2);
+      const half = w * sourceScale;
+      c.drawImage(reflection, 140-half, 140-half, half*2, half*2, -i, -i, i*2, i*2);
       c.restore();
     }
     singularity(t, dive, bass);
@@ -859,7 +875,7 @@ function makeOrrery(canvas, sea) {
     c.translate(x, y);
     const zoom =
       (1 + winding * 0.26) *
-      (scene === 0 && portrait.naturalWidth ? Math.exp(6.6 * Math.pow(dive, 1.66)) : 1 / (1 - 0.964 * dive));
+      (scene === 0 && portraitSource.width === 1890 ? Math.exp(6.6 * Math.pow(dive, 1.66)) : 1 / (1 - 0.964 * dive));
     c.scale((radius / 300) * zoom, (radius / 300) * zoom);
     c.globalAlpha = (1 - jump * jump) * (1 - clamp((dive - 0.83) * 7));
     c.rotate(0.07 * dx + 0.42 * dive + jump * 1.3);

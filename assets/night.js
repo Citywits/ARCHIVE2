@@ -153,15 +153,17 @@
         stars.stroke();
       }
     }
+    // Read all geometry before changing any transforms.
+    const tops = sleeves.map(a => a.getBoundingClientRect().top);
+    const film = $('.screen');
+    const distance = still ? 0 : clamp((film.getBoundingClientRect().top / h - 0.45) * 2);
     for (const [i, a] of sleeves.entries()) {
-      const top = a.getBoundingClientRect().top;
+      const top = tops[i];
       const away = still ? 0 : clamp((top / h - 0.54) * 2.12);
       a.style.setProperty('--angle', (i - 1) * away * 31 + 'deg');
       a.style.setProperty('--tilt', away * 64 + 'deg');
       a.style.setProperty('--lift', away * 48 + 'px');
     }
-    const film = $('.screen');
-    const distance = still ? 0 : clamp((film.getBoundingClientRect().top / h - 0.45) * 2);
     film.style.setProperty('--iris', distance * 46 + '%');
   }
   function scroll() {
@@ -325,7 +327,7 @@
       if (s.time > nextBlink + 0.32) nextBlink = s.time + 4.3 + Math.random() * 4.1;
       s.blink = Math.sin(Math.PI * clamp((s.time - nextBlink) / 0.32)) ** 2;
       if (swap !== null) {
-        s.transition = clamp((now - swap) / 850);
+        s.transition = clamp((now - swap) / 1400);
         if (s.transition > 0.5) s.scene = current;
         if (s.transition === 1) finishSwap();
       }
@@ -431,7 +433,7 @@
     $('#number').textContent = '0' + (current + 1) + ' · ' + title;
     $('#scene').textContent = names[current];
   }
-  function enter(id) {
+  function enter(id, saveHash = false) {
     if (immersed) immerse(false);
     const target = document.getElementById(id);
     if (still) {
@@ -439,9 +441,12 @@
       return;
     }
     // Scroll through the lens at film speed. Manual input always wins.
-    const start = performance.now(),
-      from = scrollY,
-      to = target.getBoundingClientRect().top + from;
+    const from = scrollY;
+    const to = Math.min(target.getBoundingClientRect().top + from,
+      document.documentElement.scrollHeight - innerHeight);
+    const duration = id === 'transmissions' ? 2550 : 2150;
+    let previous = performance.now();
+    let elapsed = 0;
     const controller = new AbortController();
     for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
       window.addEventListener(event, () => controller.abort(), {
@@ -451,12 +456,16 @@
       });
     function step(now) {
       if (controller.signal.aborted) return;
-      const t = clamp((now - start) / (id === 'transmissions' ? 1780 : 1180));
+      // A late frame should slow the trip, never skip through the lens.
+      elapsed += Math.min(25, Math.max(0, now - previous));
+      previous = now;
+      const t = still ? 1 : clamp(elapsed / duration);
       const k = t * t * (3 - 2 * t);
       window.scrollTo({ top: from + (to - from) * k, behavior: 'instant' });
       if (t < 1) requestAnimationFrame(step);
       else {
         controller.abort();
+        if (saveHash && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
       }
@@ -475,10 +484,13 @@
       refresh();
     } else destination.click();
   };
-  $('.descend').onclick = (e) => {
-    e.preventDefault();
-    enter('transmissions');
-  };
+  for (const link of document.querySelectorAll('header nav a[href^="#"], .descend')) {
+    link.onclick = (e) => {
+      if (still || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      enter(link.hash.slice(1), !!link.closest('nav'));
+    };
+  }
   $('#sky').addEventListener('tuned', refresh);
   describe();
   // Hero is an offline command palette. Text never leaves the page.
