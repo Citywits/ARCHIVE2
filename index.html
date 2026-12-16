@@ -18,11 +18,11 @@
       crossorigin
     />
     <link rel="stylesheet" href="assets/archive-type.css" />
-    <link rel="stylesheet" href="assets/night.css" />
+    <link rel="stylesheet" href="assets/night.css?v=window-2" />
     <script src="assets/tide-gpu.js" defer></script>
     <script src="assets/tide.js" defer></script>
-    <script src="assets/orrery.js" defer></script>
-    <script src="assets/night.js" defer></script>
+    <script src="assets/orrery.js?v=spiral-2" defer></script>
+    <script src="assets/night.js?v=window-2" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -107,7 +107,11 @@
               for weirdo people.
             </p>
           </div>
-          <button class="lens interactive" aria-label="Enter records" title="Enter records"></button>
+          <button class="lens interactive" aria-label="Zoom into the sunglasses" title="Zoom into the sunglasses">
+            <span class="glasses-hint" aria-hidden="true">
+              <span class="hint-text">the glasses</span>
+            </span>
+          </button>
           <div class="deck">
             <div class="player interactive" role="group" aria-label="Citywits music player">
               <button class="play" id="listen" aria-label="Play Dance Like a Vampire">
@@ -146,7 +150,7 @@
             <div class="scenes interactive" role="group" aria-label="Visual scenes">
               <div aria-live="polite">
                 <a id="destination" href="#transmissions" rel="noopener"
-                  ><span class="label" id="number">01 · Enter records</span><em id="scene">The Witness</em></a
+                  ><span class="label" id="number">01 · Enter records</span><em id="scene">The Malkovich Door</em></a
                 >
               </div>
               <button class="round" id="back" aria-label="Previous scene">
@@ -162,11 +166,13 @@
 
       <div class="archive">
         <canvas id="depths" aria-hidden="true"></canvas>
-        <section id="transmissions" class="block">
-          <div class="divider" aria-hidden="true">
-            <svg><use href="#crest" /></svg>
-          </div>
-          <h2>Choose a <em>record.</em></h2>
+        <section id="transmissions" class="block" aria-labelledby="records-title">
+          <a class="inward" href="#film">
+            <span>What’s next?</span>
+            <span class="portal"><img src="assets/portal.jpg" width="64" height="64" alt="" loading="lazy" /></span>
+            <span class="portal-label">New song &amp; video ↓</span>
+          </a>
+          <h2 id="records-title">Choose a <em>record.</em></h2>
           <div class="sleeves">
             <a
               href="https://www.youtube.com/playlist?list=PLwM0Po_wo_M9vFp0nMmSKrJM2k_GcWJ2i"
@@ -176,27 +182,30 @@
               <div class="record">
                 <img
                   src="Emerald-city/assets/images/elemeno-oldman.JPG"
-                  alt="Elemeno EP artwork"
+                  alt=""
                   loading="lazy"
                 />
               </div>
-              Elemeno <span>↗</span>
+              Elemeno
+              <span class="listen-link">Listen on <span>YouTube ↗</span></span>
             </a>
             <a href="https://citywits.bandcamp.com/album/weirdo-music" target="_blank" rel="noopener">
               <div class="record">
-                <img src="assets/weirdo.webp" alt="Weirdo Music artwork" loading="lazy" />
+                <img src="assets/weirdo.webp" alt="" loading="lazy" />
               </div>
-              Weirdo Music <span>↗</span>
+              Weirdo Music
+              <span class="listen-link">Listen on <span>Bandcamp ↗</span></span>
             </a>
-            <a href="https://citywits.bandcamp.com" target="_blank" rel="noopener">
+            <a href="https://citywits.bandcamp.com/album/citywits" target="_blank" rel="noopener">
               <div class="record">
                 <img
                   src="Emerald-city/assets/images/polaroidalbumcover.PNG"
-                  alt="Citywits polaroid artwork"
+                  alt=""
                   loading="lazy"
                 />
               </div>
-              Citywits <span>↗</span>
+              Citywits
+              <span class="listen-link">Listen on <span>Bandcamp ↗</span></span>
             </a>
           </div>
           <div class="channels label">
@@ -209,10 +218,13 @@
             <a href="repertoire-app/">Repertoire App →</a>
           </div>
         </section>
-        <section id="film" class="block">
+        <section id="film" class="block" aria-labelledby="release-title">
           <p class="release">Newest release</p>
-          <p class="label">Music video</p>
-          <h2>Dance Like <em>a Vampire</em></h2>
+          <h2 id="release-title">Dance Like <em>a Vampire</em></h2>
+          <button id="play-release" class="label interactive">
+            <svg aria-hidden="true"><use href="#play" /></svg>
+            <span>Play song</span>
+          </button>
           <div class="screen">
             <a
               id="screen-play"
@@ -221,10 +233,10 @@
               rel="noopener"
               aria-label="Play Dance Like a Vampire with sound"
             >
-              <img src="https://i.ytimg.com/vi/nccI2x3w8Vg/maxresdefault.jpg" alt="" loading="lazy" />
-              <span class="play"
-                ><svg aria-hidden="true"><use href="#play" /></svg
-              ></span>
+              <img src="assets/night-window.jpg" width="1600" height="900" alt="" loading="lazy" />
+              <span class="video-cue label">
+                <svg aria-hidden="true"><use href="#play" /></svg>Play video
+              </span>
             </a>
           </div>
           <a
@@ -241,12 +253,12 @@
             >Truly Experimental ↗</a
           >
         </section>
-        <section id="bio" class="block">
+        <section id="bio" class="block" aria-labelledby="bio-title">
           <div class="portrait">
             <img src="Emerald-city/assets/images/LHCYE1889.JPG" alt="Citywits portrait" loading="lazy" />
           </div>
           <div class="copy">
-            <h2>Bio <em>+ Contact</em></h2>
+            <h2 id="bio-title">Bio <em>+ Contact</em></h2>
             <p>
               Citywits is a multi-medium, multi-discipline musical/artistic project thats nearing its 10th
               year. Citywits is never "done" though at times it may seem that way. in the end, it is only me
@@ -289,7 +301,7 @@
       <p id="reply" role="status">I run this place. CityWits plays the instruments. Where to?</p>
       <div class="shortcuts">
         <button data-go="records">Records</button><button data-go="clone">Clone tank</button>
-        <button data-go="vortex">Vortex</button><button data-go="film">Films</button>
+        <button data-go="trivia">Trivia</button><button data-go="film">Films</button>
         <button data-go="music">Play music</button><button data-go="bio">Contact</button>
       </div>
       <form id="ask">

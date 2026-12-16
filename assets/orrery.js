@@ -507,109 +507,80 @@ function makeOrrery(canvas, sea) {
     c.restore();
   }
 
-  // Hundreds of cross sections projected down a twisting tube. Each section
-  // travels toward the camera, with a rolling offset to hide the loop.
-  function vortex(t, dx, dy, bass) {
-    const phase = t * 0.51 + bass * 0.047;
-    const rings = 130,
-      points = 116;
-    c.save();
-    circle(c, 0, 0, 226, '#06031b', gold, 1.2);
-    c.clip();
-    c.rotate(t * 0.13);
-    for (let i = 0; i < rings; i++) {
-      const u = (i + ((phase * 48) % 1)) / rings;
-      const z = u * u;
-      const r = 9 + z * 258;
-      const bend = 1 - z;
-      const x = bend * (dx * 76 + 43 * sin(3.7 * z + phase));
-      const y = bend * (dy * 64 + 43 * cos(3.7 * z + phase));
-      const twist = 12.5 * u - 3 * phase + sin(6 * u - phase) * 0.36;
-      const hue = (u * 492 + phase * 37 + 197) % 360;
-      const bright = 5 + 41 * Math.sqrt(u) + 20 * sin((i * tau) / 12 + phase * 8) + 8 * bass;
-      c.beginPath();
-      for (let j = 0; j <= points; j++) {
-        const a = (j * tau) / points;
-        const k = 4 * a + twist * 2;
-        const w =
-          r *
-          (1 + 0.18 * sin(k) + 0.057 * cos(k * 2 + phase) + 0.011 * sin(24 * a - twist)) *
-          (1 + 0.05 * bass);
-        c.lineTo(x + w * cos(a), y + w * sin(a));
-      }
-      c.closePath();
-      c.strokeStyle = 'hsla(' + hue + ',98%,' + (bright + 16) + '%,.82)';
-      c.lineWidth = 1 + r * 0.0108;
-      c.stroke();
-      if (i % 4 === 0) {
-        c.strokeStyle = 'hsla(' + (hue + 24) + ',100%,84%,.81)';
-        c.lineWidth = 0.86;
-        c.stroke();
-      }
-    }
-    c.globalCompositeOperation = 'lighter';
-    for (let j = 0; j < 380; j++) {
-      const [a, b, size] = dust[j];
-      const u = (b + t * 0.26) % 1,
-        z = u * u;
-      const angle = a * tau - 4 * u + phase;
-      const r = u * u * 236;
-      const x = (1 - z) * (dx * 76 + 43 * sin(3.7 * z + phase)) + r * cos(angle);
-      const y = (1 - z) * (dy * 64 + 43 * cos(3.7 * z + phase)) + r * sin(angle);
-      line(c, x, y, x + u * 9 * sin(angle + 0.4), y - u * 9 * cos(angle + 0.4), '#ffefec9e', size * 1.94);
-    }
-    c.restore();
-    circle(c, 0, 0, 229, null, '#ffc484', 1.4);
+  function sceneArtwork(src) {
+    const image = new Image();
+    image.onload = () => canvas.dispatchEvent(new Event('tuned'));
+    image.src = src;
+    return image;
+  }
+  const weirdo = sceneArtwork('assets/weirdo.webp');
+  const elemeno = sceneArtwork('Emerald-city/assets/images/elemeno-oldman.JPG');
+  const grooves = new Path2D();
+  for (let radius = 109; radius < 222; radius += 3) {
+    grooves.moveTo(radius, 0);
+    grooves.arc(0, 0, radius, 0, tau);
   }
 
-  // Third instrument. Lensed star paths run above and behind the dark disc.
-  const corona = plate(510, (ctx) => {
-    const g = gradient(
-      ctx.createRadialGradient(0, 0, 107, 0, 0, 253),
-      [0, '#fff'],
-      [0.05, '#cafefa'],
-      [0.11, '#47fcf7b5'],
-      [0.28, '#329bd354'],
-      [1, '#041c3300'],
-    );
-    circle(ctx, 0, 0, 252, g);
-    for (let i = 0; i < 1450; i++) {
-      ctx.rotate(tau / 1450);
-      const r = 115 + rand() ** 4 * 106;
-      line(ctx, 106, 0, r, 16, rand() > 0.2 ? '#6efffb44' : '#f6f8d899', 0.8);
-    }
-  });
-  function eclipse(t, dx, dy, bass) {
+  // The outer edge traces the same measured audio profile as the player.
+  function cuttingLathe(t, dx, dy, bass, opening, dive, still, wave) {
+    const vinyl = gradient(c.createLinearGradient(-170, -145, 170, 145),
+      [0, '#070815'], [0.24, '#252132'], [0.48, '#0d0c16'],
+      [0.69, '#39313a'], [0.83, '#13101d'], [1, '#090918']);
+    circle(c, 0, 0, 224, vinyl, '#beac86', 1.5);
     c.save();
-    c.rotate(-0.25 + dx * 0.32 + sin(t * 0.22) * 0.16);
-    const r = 110 + bass * 10;
-    const slope = 0.21 + dy * 0.12;
-    c.scale(r / 110, r / 110);
-    corona(1, t * 0.19);
-    circle(c, 0, 0, 108, '#00030b', '#edffff', 3);
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 110; i++) {
-      const rail = 138 + i * 1.8;
-      const bend = sin(t * 1.87 - i * 0.21) * 4;
+    c.rotate(t * 0.18);
+    c.strokeStyle = '#93817150';
+    c.stroke(grooves);
+    if (wave) {
       c.beginPath();
-      for (let k = 0; k <= 96; k++) {
-        const a = (tau * k) / 96,
-          x = rail * cos(a);
-        const y = rail * slope * sin(a) + bend + 31 - 203 * exp((-x * x) / 17700) * Math.max(-sin(a), 0);
-        c.lineTo(x, y);
+      for (const [index, level] of wave.entries()) {
+        const angle = index * tau / wave.length;
+        const radius = 183 + level * 27;
+        const x = radius * cos(angle), y = radius * sin(angle);
+        if (index === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
       }
-      c.strokeStyle = 'rgba(88,242,247,' + exp(-i / 29) * (0.1 + 0.49 * pow(cos(i * 0.3 + t), 6)) + ')';
-      c.lineWidth = i % 3 === 0 ? 1.41 : 0.62;
+      c.closePath();
+      c.strokeStyle = '#ffc48b';
+      c.lineWidth = 2.4 + bass;
       c.stroke();
     }
-    for (let i = 0; i < 685; i++) {
-      const [u, v, q] = dust[i];
-      const s = 141 + v * v * 212,
-        a = t * (1.4 - v) + u * tau;
-      const x = s * cos(a),
-        y = s * slope * sin(a) + 29 - 203 * exp((-x * x) / 17700) * Math.max(-sin(a), 0);
-      c.fillStyle = i % 3 === 0 ? '#fff8cecb' : '#6be8ffa1';
-      c.fillRect(x, y, q * 4, 1.21);
+    c.save();
+    circle(c, 0, 0, 106, '#3a2822');
+    c.clip();
+    if (weirdo.naturalWidth) c.drawImage(weirdo, -106, -106, 212, 212);
+    c.restore();
+    const openingRadius = 7;
+    circle(c, 0, 0, openingRadius + 2.5, '#14111a', '#987147', 0.6);
+    circle(c, 0, 0, openingRadius, '#030711', '#f8d6a4', 0.65);
+    c.restore();
+
+    // The stylus stays put while the record turns underneath.
+    const x = 175 - 78 * dive, y = -73;
+    line(c, 231, -118, x, y, '#15101b', 13);
+    line(c, 231, -118, x, y, '#d6b18a', 4);
+    circle(c, x, y, 9, '#eac699', '#392d2d', 2);
+  }
+
+  // One image reads in staggered exposures, then lines up during the dive.
+  function elemenoContactSheet(t, dx, dy, bass, opening, dive, still) {
+    c.save();
+    c.rotate(-0.075 * (1 - dive));
+    c.fillStyle = '#100f14';
+    c.fillRect(-208, -185, 416, 370);
+    if (elemeno.naturalWidth) {
+      const width = elemeno.naturalWidth;
+      const height = elemeno.naturalHeight;
+      const panels = 6;
+      for (let panel = 0; panel < panels; panel++) {
+        const offset = still ? 0 : sin(t * 1.4 - panel * 0.64) * 23 * (1 - dive);
+        const x = (panel - panels / 2) * 61;
+        c.drawImage(elemeno, panel * width / panels, 0, width / panels, height,
+          x, -156 + offset, 60 + dive, 312);
+        c.fillStyle = '#c7b493';
+        c.fillRect(x + 9, -176, 24, 5);
+        c.fillRect(x + 9, 171, 24, 5);
+      }
     }
     c.restore();
   }
@@ -822,8 +793,8 @@ function makeOrrery(canvas, sea) {
 
   const worlds = [
     { sky: [0.105, 0.36, 0.73], fire: [1, 0.66, 0.27], draw: witness },
-    { sky: [0.48, 0.1, 0.91], fire: [1, 0.23, 0.58], draw: vortex },
-    { sky: [0.028, 0.43, 0.47], fire: [0.47, 0.93, 1], draw: eclipse },
+    { sky: [0.24, 0.14, 0.35], fire: [1, 0.51, 0.29], draw: cuttingLathe },
+    { sky: [0.21, 0.26, 0.34], fire: [0.78, 0.55, 0.35], draw: elemenoContactSheet },
     { sky: [0.35, 0.145, 0.53], fire: [1, 0.49, 0.28], draw: broadcast },
   ];
   let ratio = 1;
@@ -833,6 +804,11 @@ function makeOrrery(canvas, sea) {
     const h = Math.round(height * ratio);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
+  }
+
+  function ease(value) {
+    const t = clamp(value);
+    return t * t * (3 - 2 * t);
   }
 
   function paint(state) {
@@ -852,7 +828,7 @@ function makeOrrery(canvas, sea) {
       blink,
     } = state;
     const world = worlds[scene];
-    const dive = progress * progress * (3 - 2 * progress);
+    const dive = ease(progress);
     const center = 1 - (1 - focus) * (1 - clamp(dive * 1.65));
     let x = w * (0.5 + (mobile ? 0 : 0.213) * (1 - center)) + dx * 11;
     let y = h * (0.46 - (mobile ? 0.159 : 0) * (1 - center) + 0.04 * center) + dy * 9;
@@ -873,31 +849,35 @@ function makeOrrery(canvas, sea) {
     }
     c.save();
     c.translate(x, y);
-    const zoom =
-      (1 + winding * 0.26) *
-      (scene === 0 && portraitSource.width === 1890 ? Math.exp(6.6 * Math.pow(dive, 1.66)) : 1 / (1 - 0.964 * dive));
-    c.scale((radius / 300) * zoom, (radius / 300) * zoom);
-    c.globalAlpha = (1 - jump * jump) * (1 - clamp((dive - 0.83) * 7));
-    c.rotate(0.07 * dx + 0.42 * dive + jump * 1.3);
-    c.scale(1 - 0.81 * jump, 1 - 0.81 * jump);
-    const clock = t + treble * 0.12 - winding * 3.6;
-    echoes(t, scene, focus, dx, dy, bass, mobile);
-    orbit(clock, false, dx, dy, bass);
-    if (state.bins) strings(t, state.bins, bass, focus);
-    c.save();
-    c.scale(1 + bass * 0.06, 1 + bass * 0.06);
-    sun(1 + sin(t * 0.43) * 0.022, -t * 0.044 + winding * 0.55);
-    dial(1, clock * 0.089 - winding * 0.66);
+    if (dive < 0.98) {
+      const zoom =
+        (1 + winding * 0.26) *
+        (scene === 0 && portraitSource.width === 1890 ? Math.exp(6.6 * Math.pow(dive, 1.66)) : 1 / (1 - 0.964 * dive));
+      c.scale((radius / 300) * zoom, (radius / 300) * zoom);
+      c.globalAlpha = (1 - jump * jump) * (1 - clamp((dive - 0.83) * 7));
+      c.rotate(0.07 * dx + 0.42 * dive + jump * 1.3);
+      c.scale(1 - 0.81 * jump, 1 - 0.81 * jump);
+      const clock = t + treble * 0.12 - winding * 3.6;
+      echoes(t, scene, focus, dx, dy, bass, mobile);
+      orbit(clock, false, dx, dy, bass);
+      if (state.bins) strings(t, state.bins, bass, focus);
+      c.save();
+      c.scale(1 + bass * 0.06, 1 + bass * 0.06);
+      sun(1 + sin(t * 0.43) * 0.022, -t * 0.044 + winding * 0.55);
+      dial(1, clock * 0.089 - winding * 0.66);
+      c.restore();
+      if (scene !== 3) sleep();
+      const lid = state.still ? 1 : 1 - (1 - clamp(t / 0.86)) ** 2;
+      world.draw(t, dx, dy, bass, (1 - blink) * lid, dive, state.still, state.wave);
+      orbit(clock, true, dx, dy, bass);
+    }
     c.restore();
-    if (scene !== 3) sleep();
-    const lid = state.still ? 1 : 1 - (1 - clamp(t / 0.86)) ** 2;
-    world.draw(t, dx, dy, bass, (1 - blink) * lid, dive, state.still);
-    orbit(clock, true, dx, dy, bass);
-    c.restore();
+
     // Project dust into the camera during scene changes and the scroll-through.
     const amount = Math.min(dust.length, Math.floor((w * h) / 770) + 380);
     const spread = 1 + speed * 1.84;
     const alpha = 1 - clamp((dive - 0.76) * 4.2);
+    if (alpha === 0) return;
     for (let i = 0; i < amount; i++) {
       const [u, v, z, f] = dust[i];
       const sx = (((u * w + z * (dx * 24 + t * 1.83)) % w) + w) % w,

@@ -14,7 +14,7 @@
   const clamp = (n) => Math.min(1, Math.max(0, n));
   const instrument = makeOrrery($('#sky'), $('#sea'));
   // Each song has a companion scene. Visitors can also mix their own pairing.
-  const names = ['The Witness', 'Vortex', 'Black Sun', 'Channel Zero'];
+  const names = ['The Malkovich Door', 'Cutting Lathe', 'Elemeno Contact Sheet', 'Hotel TV'];
   // Sixty equal-duration RMS samples per master, encoded a (quiet) through z.
   // This shows each waveform before a visitor chooses to download the audio.
   const tracks = [
@@ -79,6 +79,7 @@
   }
   function setMotion(stop) {
     still = stop;
+    describe();
     document.body.classList.toggle('still', still);
     icon(motion, stop ? 'play' : 'pause', stop ? 'Resume motion' : 'Pause motion');
     if (still) {
@@ -156,7 +157,7 @@
     // Read all geometry before changing any transforms.
     const tops = sleeves.map(a => a.getBoundingClientRect().top);
     const film = $('.screen');
-    const distance = still ? 0 : clamp((film.getBoundingClientRect().top / h - 0.45) * 2);
+    const distance = still ? 0 : clamp($('#film').getBoundingClientRect().top / (h * 0.58));
     for (const [i, a] of sleeves.entries()) {
       const top = tops[i];
       const away = still ? 0 : clamp((top / h - 0.54) * 2.12);
@@ -204,6 +205,7 @@
   function select(n) {
     track = (n + tracks.length) % tracks.length;
     const song = tracks[track];
+    s.wave = Array.from(song.wave, letter => (letter.charCodeAt(0) - 97) / 25);
     $('#song').textContent = song.name.replace(' (Who Are You?)', '');
     $('#song').title = song.name;
     $('#time').textContent = format(song.seconds);
@@ -222,6 +224,10 @@
   function transport() {
     const paused = audio.paused;
     icon(listen, paused ? 'play' : 'pause', (paused ? 'Play ' : 'Pause ') + tracks[track].name);
+    const featuredPlaying = !paused && track === 0;
+    icon(releaseButton, featuredPlaying ? 'pause' : 'play',
+      (featuredPlaying ? 'Pause ' : 'Play ') + tracks[0].name + ' audio');
+    releaseButton.querySelector('span').textContent = featuredPlaying ? 'Pause song' : 'Play song';
     player.classList.toggle('playing', !paused);
     dock();
   }
@@ -368,6 +374,13 @@
   $('#forward').onclick = () => scene(current + 1);
   $('#back').onclick = () => scene(current - 1);
   listen.onclick = () => (audio.paused ? play() : audio.pause());
+  const releaseButton = $('#play-release');
+  releaseButton.onclick = () => {
+    if (track === 0) return listen.click();
+    audio.pause();
+    select(0);
+    play();
+  };
   $('#prev').onclick = () => skip(-1);
   $('#next').onclick = () => skip(1);
   $('#dismiss').onclick = () => {
@@ -415,25 +428,28 @@
   document.body.classList.add('ready');
   const destination = $('#destination');
   const lens = $('.lens');
-  const covers = document.querySelectorAll('.sleeves a');
   const doors = [
     ['#transmissions', 'Enter records'],
-    [covers[1].href, 'Weirdo Music'],
-    [covers[0].href, 'Elemeno EP'],
+    ['#transmissions', 'Enter records'],
+    ['#transmissions', 'Enter records'],
     ['#film', 'Watch films'],
   ];
   function describe() {
     const [url, title] = doors[current];
-    const action = current === 3 ? 'Retune Channel Zero' : title;
+    const firstStep = current === 0 && !still;
+    const action = current === 3 ? 'Retune Hotel TV' : firstStep ? 'Zoom into the sunglasses' : title;
+    $('.glasses-hint').hidden = !firstStep;
     destination.href = url;
-    destination.setAttribute('aria-label', title);
+    destination.setAttribute('aria-label', firstStep ? action : title);
     destination.target = url.startsWith('#') ? '_self' : '_blank';
     lens.title = action;
     lens.setAttribute('aria-label', action);
     $('#number').textContent = '0' + (current + 1) + ' · ' + title;
     $('#scene').textContent = names[current];
   }
+  let trip;
   function enter(id, saveHash = false) {
+    trip?.abort();
     if (immersed) immerse(false);
     const target = document.getElementById(id);
     if (still) {
@@ -448,6 +464,7 @@
     let previous = performance.now();
     let elapsed = 0;
     const controller = new AbortController();
+    trip = controller;
     for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
       window.addEventListener(event, () => controller.abort(), {
         once: true,
@@ -492,7 +509,92 @@
     };
   }
   $('#sky').addEventListener('tuned', refresh);
-  describe();
+
+  // The ordinary anchor works with motion off or while the image is loading.
+  const entrance = $('.inward');
+  const portal = entrance.querySelector('.portal');
+  const spiral = portal.querySelector('img');
+  // Measure the flat sleeve before the scroll animation tilts its artwork.
+  const coverSize = new ResizeObserver(([cover]) => {
+    portal.style.setProperty('--portal-size', cover.contentRect.width / 2 + 'px');
+  });
+  coverSize.observe($('.sleeves .record'));
+
+  const screen = $('.screen');
+  const poster = $('#screen-play img');
+
+  entrance.onclick = async (event) => {
+    if (still || !spiral.naturalWidth || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if ($('.portal-flight')) return;
+    trip?.abort();
+    poster.loading = 'eager';
+
+    // A fixed copy can expand beyond the archive without displacing the covers.
+    const bounds = portal.getBoundingClientRect();
+    const flight = document.createElement('div');
+    flight.className = 'portal-flight';
+    flight.setAttribute('aria-hidden', 'true');
+    const copy = portal.cloneNode(true);
+    copy.style.left = bounds.left + 'px';
+    copy.style.top = bounds.top + 'px';
+    copy.querySelector('img').loading = 'eager';
+    flight.append(copy);
+    document.body.append(flight);
+    const rotation = copy.querySelector('img').getAnimations()[0];
+    if (rotation) rotation.currentTime = spiral.getAnimations()[0]?.currentTime ?? 0;
+
+    const x = (innerWidth - bounds.width) / 2 - bounds.left;
+    const y = (innerHeight - bounds.height) / 2 - bounds.top;
+    const scale = Math.hypot(innerWidth, innerHeight) * 1.65 / bounds.width;
+    const center = 'translate(' + x + 'px, ' + y + 'px)';
+    const zoom = copy.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)' },
+      { transform: center + ' scale(3) rotate(-12deg)', offset: 0.42 },
+      { transform: center + ' scale(' + scale + ') rotate(-55deg)' }
+    ], { duration: 1200, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' });
+
+    const controller = new AbortController();
+    trip = controller;
+    const animations = [zoom];
+    controller.signal.addEventListener('abort', () => {
+      for (const animation of animations) animation.cancel();
+    }, { once: true });
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) {
+      window.addEventListener(type, () => controller.abort(), { passive: true, signal: controller.signal });
+    }
+    try {
+      await zoom.finished;
+      const target = $(entrance.hash);
+      if (location.hash !== entrance.hash) history.pushState(null, '', entrance.hash);
+      target.scrollIntoView({ behavior: 'instant' });
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+
+      // Reveal the actual player. Its final frame is also the clickable poster.
+      screen.classList.add('arriving');
+      const rect = screen.getBoundingClientRect();
+      const offset = innerHeight / 2 - rect.top - rect.height / 2;
+      const fill = Math.max(innerWidth / rect.width, innerHeight / rect.height) * 1.08;
+      const settle = screen.animate([
+        { transform: 'translateY(' + offset + 'px) scale(' + fill + ')' },
+        { transform: 'none' }
+      ], { delay: 220, duration: 1160, fill: 'backwards', easing: 'cubic-bezier(.5,0,.2,1)' });
+      flight.classList.add('opening');
+      const open = flight.animate([
+        { '--aperture': '-23%' }, { '--aperture': '101%' }
+      ], { duration: 870, easing: 'ease-in-out', fill: 'forwards' });
+      animations.push(settle, open);
+      await settle.finished;
+    } catch (error) {
+      if (error.name !== 'AbortError') throw error;
+    } finally {
+      controller.abort();
+      screen.classList.remove('arriving');
+      flight.remove();
+    }
+  };
+
   // Hero is an offline command palette. Text never leaves the page.
   const guide = $('#guide'),
     question = $('#query'),
@@ -510,12 +612,18 @@
   function direct(words) {
     const text = words.toLowerCase().trim();
     let answer = 'I know the records, the videos and where the clones are kept. Try one of those.';
-    if (/clone|tank|vortex|spiral|eye|witness|channel|zero|sun/.test(text)) {
+    if (/trivia|behind the scenes/.test(text)) {
+      reply.textContent = current === 2
+        ? 'The six exposures are slices of the Elemeno cover. They line up as you go into Records.'
+        : 'The gold trace on the Cutting Lathe comes from the same measured levels as the waveform in the player. Change tracks and watch the trace change.';
+      return;
+    }
+    if (/clone|tank|lathe|vortex|spiral|eye|witness|malkovich|hotel|channel|zero|elemeno|contact sheet|sun/.test(text)) {
       guide.close();
       window.scrollTo({ top: 0, behavior: 'instant' });
       const channel = /clone|tank/.test(text);
       scene(
-        channel || /channel|zero/.test(text) ? 3 : /vortex|spiral/.test(text) ? 1 : /sun/.test(text) ? 2 : 0,
+        channel || /hotel|channel|zero/.test(text) ? 3 : /lathe|vortex|spiral/.test(text) ? 1 : /elemeno|contact sheet|sun/.test(text) ? 2 : 0,
       );
       if (channel) {
         instrument.tune(1);
@@ -524,6 +632,7 @@
       return;
     }
     const links = [
+      [/portal|what.s next|new music|new song|latest release/, 'film'],
       [/records?|album|listen|vinyl/, 'transmissions'],
       [/film|vid|watch|vampire/, 'film'],
       [/bio|contact|email|studio|booking/, 'bio'],
